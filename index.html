@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Simulation Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #00d4ff, #0099ff, #00d4ff);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .shield-icon {
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .email-container {
+            background: white;
+            border: 2px solid #d0d0d0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .email-header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .email-field {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .email-field strong {
+            color: #1e3c72;
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        .email-body {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #333;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-safe {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-safe:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-phishing {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+        }
+
+        .btn-phishing:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            border-left: 6px solid #38ef7d;
+            background: linear-gradient(to right, #e8f5e9, white);
+        }
+
+        .feedback.incorrect {
+            border-left: 6px solid #ff6a00;
+            background: linear-gradient(to right, #ffebee, white);
+        }
+
+        .feedback h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .feedback.correct h3 {
+            color: #11998e;
+        }
+
+        .feedback.incorrect h3 {
+            color: #ee0979;
+        }
+
+        .feedback p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .difficulty-easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .difficulty-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .difficulty-hard {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .game-complete {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-complete h2 {
+            color: #1e3c72;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .performance {
+            font-size: 1.3em;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .red-flags {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #ff6a00;
+        }
+
+        .red-flags h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .red-flags ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="shield-icon">🛡️</span> Phishing Simulation Training</h1>
+            <div class="stats">
+                <div class="stat-item">Level: <span id="level">1</span>/10</div>
+                <div class="stat-item">Score: <span id="score">0</span></div>
+                <div class="stat-item">Correct: <span id="correct">0</span></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+        </div>
+
+        <div id="game-area">
+            <div class="email-container">
+                <div class="email-header">
+                    <div class="email-field">
+                        <strong>From:</strong> <span id="email-from"></span>
+                    </div>
+                    <div class="email-field">
+                        <strong>Subject:</strong> <span id="email-subject"></span>
+                    </div>
+                    <div class="email-field">
+                        <strong>Difficulty:</strong> 
+                        <span class="difficulty-badge" id="difficulty-badge"></span>
+                    </div>
+                </div>
+                <div class="email-body" id="email-body"></div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-safe" id="btn-safe" onclick="checkAnswer(false)">
+                    ✅ This is SAFE
+                </button>
+                <button class="btn btn-phishing" id="btn-phishing" onclick="checkAnswer(true)">
+                    ⚠️ This is PHISHING
+                </button>
+            </div>
+
+            <div id="feedback-area"></div>
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            // Easy Scenarios (1-8)
+            {
+                id: 1,
+                difficulty: "Easy",
+                from: "prince.nigeria@yahoo.com",
+                subject: "URGENT: You've Won $10,000,000!!!",
+                body: "Dear Friend, I am a prince from Nigeria and I need your help transferring $50 million. I will give you $10 million for your assistance. Please send your bank details immediately!",
+                isPhishing: true,
+                reason: "This is a classic Nigerian prince scam with multiple red flags.",
+                redFlags: [
+                    "Suspicious email address (yahoo.com for official business)",
+                    "Unrealistic promise of large sum of money",
+                    "Requests personal banking information",
+                    "Creates false urgency",
+                    "Poor grammar and generic greeting"
+                ]
+            },
+            {
+                id: 2,
+                difficulty: "Easy",
+                from: "security@paypa1.com",
+                subject: "Your Account Has Been Suspended",
+                body: "Dear User, Your PayPal account has been suspended due to suspicious activity. Click here immediately to verify your account or it will be permanently closed: http://paypa1-verify.com/login",
+                isPhishing: true,
+                reason: "This is a phishing attempt impersonating PayPal.",
+                redFlags: [
+                    "Misspelled domain (paypa1.com instead of paypal.com)",
+                    "Suspicious link to external website",
+                    "Creates panic and urgency",
+                    "Generic greeting instead of your name",
+                    "Threatens account closure"
+                ]
+            },
+            {
+                id: 3,
+                difficulty: "Easy",
+                from: "hr@yourcompany.com",
+                subject: "Monthly Team Meeting - Conference Room B",
+                body: "Hi Team, This is a reminder that our monthly team meeting is scheduled for Thursday at 2 PM in Conference Room B. Please review the agenda attached and come prepared with your project updates. See you there! - Sarah, HR Manager",
+                isPhishing: false,
+                reason: "This is a legitimate internal company email.",
+                redFlags: [
+                    "Email is from company domain",
+                    "Contains specific, verifiable information",
+                    "No suspicious links or attachments",
+                    "Professional tone and proper grammar",
+                    "No requests for sensitive information"
+                ]
+            },
+            {
+                id: 4,
+                difficulty: "Easy",
+                from: "noreply@amazon-security.tk",
+                subject: "Confirm your order #8472639",
+                body: "You have placed an order for iPhone 15 Pro Max worth $1,299. If you did not make this purchase, click here to cancel: http://amaz0n-cancel.tk/verify",
+                isPhishing: true,
+                reason: "This is a phishing scam impersonating Amazon.",
+                redFlags: [
+                    "Suspicious domain (.tk is a free domain extension)",
+                    "Misspelled domain (amaz0n with zero)",
+                    "Creates panic about unauthorized purchase",
+                    "Suspicious external link",
+                    "No order details or account information"
+                ]
+            },
+            {
+                id: 5,
+                difficulty: "Easy",
+                from: "newsletter@techblog.com",
+                subject: "This Week's Top 10 Tech Articles",
+                body: "Hello Tech Enthusiast! Here are this week's most popular articles: 1. AI Trends in 2024, 2. Cybersecurity Best Practices, 3. Cloud Computing Guide... Click 'Unsubscribe' at the bottom if you no longer wish to receive these emails. Happy reading! - TechBlog Team",
+                isPhishing: false,
+                reason: "This is a legitimate newsletter from a service you subscribed to.",
+                redFlags: [
+                    "Legitimate domain",
+                    "Provides unsubscribe option",
+                    "No requests for personal information",
+                    "Professional formatting",
+                    "Expected content from subscription"
+                ]
+            },
+            {
+                id: 6,
+                difficulty: "Easy",
+                from: "winner@lottery-claim.biz",
+                subject: "YOU ARE THE WINNER!!!",
+                body: "CONGRATULATIONS!!! You have been selected as the winner of $5,000,000 in our international lottery! To claim your prize, send us your full name, address, phone number, and bank account details within 24 hours!",
+                isPhishing: true,
+                reason: "This is a lottery scam designed to steal personal information.",
+                redFlags: [
+                    "You didn't enter any lottery",
+                    "Excessive use of caps and exclamation marks",
+                    "Requests extensive personal information",
+                    "Suspicious domain (.biz for lottery)",
+                    "Creates false urgency (24 hours)"
+                ]
+            },
+            {
+                id: 7,
+                difficulty: "Easy",
+                from: "billing@netflix.com",
+                subject: "Your Netflix subscription payment confirmation",
+                body: "Hi John, Thank you for your payment of $15.99 for your Netflix Standard plan. Your subscription is active until January 15, 2025. You can manage your account at netflix.com/account. Enjoy streaming! - Netflix Team",
+                isPhishing: false,
+                reason: "This is a legitimate payment confirmation from Netflix.",
+                redFlags: [
+                    "Official Netflix domain",
+                    "Contains specific payment amount and date",
+                    "Uses your actual name",
+                    "Links to official Netflix website",
+                    "Professional and expected communication"
+                ]
+            },
+            {
+                id: 8,
+                difficulty: "Easy",
+                from: "support@micros0ft.com",
+                subject: "Windows Security Alert",
+                body: "Your computer has been infected with a virus! Call our support team immediately at 1-800-FAKE-NUM or download our security tool from: http://windows-fix-now.ru/download.exe",
+                isPhishing: true,
+                reason: "This is a tech support scam impersonating Microsoft.",
+                redFlags: [
+                    "Misspelled domain (micros0ft with zero)",
+                    "Microsoft doesn't send unsolicited virus alerts",
+                    "Suspicious download link (.ru domain, .exe file)",
+                    "Creates panic about virus infection",
+                    "Requests immediate action"
+                ]
+            },
+
+            // Medium Scenarios (9-17)
+            {
+                id: 9,
+                difficulty: "Medium",
+                from: "admin@company-portal.com",
+                subject: "IT Security Update Required",
+                body: "Dear Employee, Our IT department is rolling out a mandatory security update. Please click the link below to update your credentials within 48 hours: https://company-portal.com/security-update. Failure to comply may result in account suspension. IT Department",
+                isPhishing: true,
+                reason: "This appears professional but has subtle phishing indicators.",
+                redFlags: [
+                    "Domain doesn't match your actual company domain",
+                    "Requests credential updates via email link",
+                    "Creates urgency with threat of suspension",
+                    "Generic greeting instead of your name",
+                    "Legitimate IT departments don't request credentials via email"
+                ]
+            },
+            {
+                id: 10,
+                difficulty: "Medium",
+                from: "receipts@apple.com",
+                subject: "Your receipt from Apple",
+                body: "Dear Customer, Thank you for your purchase of $49.99 for 1 year of iCloud+ storage (200GB). This charge will appear on your statement within 2-3 business days. Receipt #: APL-2024-8472639. View your receipt: https://apple.com/bill/receipts/view?id=APL-2024-8472639",
+                isPhishing: false,
+                reason: "This is a legitimate receipt from Apple with proper formatting.",
+                redFlags: [
+                    "Official Apple domain",
+                    "Specific purchase details and receipt number",
+                    "Link goes to official Apple website",
+                    "Professional formatting",
+                    "Expected communication after purchase"
+                ]
+            },
+            {
+                id: 11,
+                difficulty: "Medium",
+                from: "ceo@yourcompany.com",
+                subject: "Urgent: Need Gift Cards for Client",
+                body: "Hi, I'm in a meeting and need you to do me a favor urgently. Can you purchase $500 in iTunes gift cards for a client gift? Please buy them and send me the codes via email. I'll reimburse you tomorrow. Thanks! - CEO Name",
+                isPhishing: true,
+                reason: "This is a CEO fraud/business email compromise attack.",
+                redFlags: [
+                    "Unusual request from executive (gift card codes)",
+                    "Creates false urgency",
+                    "Requests action outside normal procedures",
+                    "CEOs don't typically ask for gift card codes via email",
+                    "Should verify through official channels"
+                ]
+            },
+            {
+                id: 12,
+                difficulty: "Medium",
+                from: "noreply@bankofamerica.com",
+                subject: "Your statement is ready",
+                body: "Your Bank of America statement for December 2024 is now available. Log in to Online Banking to view your statement: https://www.bankofamerica.com/statements. For security, we never ask for your password via email. Bank of America",
+                isPhishing: false,
+                reason: "This is a legitimate statement notification from Bank of America.",
+                redFlags: [
+                    "Official bank domain",
+                    "Link goes to legitimate bank website",
+                    "Includes security reminder",
+                    "No requests for personal information",
+                    "Standard banking communication"
+                ]
+            },
+            {
+                id: 13,
+                difficulty: "Medium",
+                from: "security@linkedin.com",
+                subject: "New sign-in from Chrome on Windows",
+                body: "Hi, We noticed a new sign-in to your LinkedIn account from Chrome on Windows in New York, USA on December 16, 2024 at 2:30 PM EST. If this was you, you can disregard this email. If this wasn't you, please secure your account immediately: https://linkedin.com/secure-account",
+                isPhishing: false,
+                reason: "This is a legitimate security alert from LinkedIn.",
+                redFlags: [
+                    "Official LinkedIn domain",
+                    "Specific details about sign-in (location, time, device)",
+                    "Doesn't force immediate action",
+                    "Link goes to official LinkedIn website",
+                    "Standard security notification"
+                ]
+            },
+            {
+                id: 14,
+                difficulty: "Medium",
+                from: "tax-refund@irs-gov.us",
+                subject: "IRS Tax Refund Notification",
+                body: "Dear Taxpayer, You are eligible for a tax refund of $1,847.00. To process your refund, please verify your information by clicking here: http://irs-refund-portal.us/verify. You must respond within 72 hours or your refund will be forfeited. IRS Department",
+                isPhishing: true,
+                reason: "This is a phishing scam impersonating the IRS.",
+                redFlags: [
+                    "IRS domain is .gov, not .us",
+                    "IRS doesn't initiate contact via email for refunds",
+                    "Suspicious external link",
+                    "Creates urgency with deadline",
+                    "Generic greeting instead of your name"
+                ]
+            },
+            {
+                id: 15,
+                difficulty: "Medium",
+                from: "donotreply@dropbox.com",
+                subject: "Document shared with you: Q4_Financial_Report.pdf",
+                body: "Sarah Johnson shared 'Q4_Financial_Report.pdf' with you on Dropbox. View document: https://www.dropbox.com/s/a8x9k2m4p7q1/Q4_Financial_Report.pdf. This link will expire in 7 days. Dropbox",
+                isPhishing: false,
+                reason: "This is a legitimate file sharing notification from Dropbox.",
+                redFlags: [
+                    "Official Dropbox domain",
+                    "Specific file name and sender",
+                    "Link structure matches Dropbox format",
+                    "No requests for personal information",
+                    "Expected sharing notification"
+                ]
+            },
+            {
+                id: 16,
+                difficulty: "Medium",
+                from: "verify@amazon-account.net",
+                subject: "Verify your Amazon account information",
+                body: "Dear Valued Customer, We have detected unusual activity on your Amazon account. For your security, please verify your account information including payment methods and shipping address. Click here to verify: https://amazon-account.net/verify-now. Amazon Customer Service",
+                isPhishing: true,
+                reason: "This is a phishing attempt with a fake Amazon domain.",
+                redFlags: [
+                    "Domain is .net, not amazon.com",
+                    "Vague 'unusual activity' claim",
+                    "Requests verification of sensitive information",
+                    "Generic greeting",
+                    "Link goes to non-Amazon domain"
+                ]
+            },
+            {
+                id: 17,
+                difficulty: "Medium",
+                from: "updates@github.com",
+                subject: "Security alert: New SSH key added to your account",
+                body: "A new SSH key was added to your GitHub account 'username' on December 16, 2024 at 3:45 PM UTC. Key fingerprint: SHA256:abc123def456. If you added this key, no action is needed. If you didn't add this key, remove it immediately: https://github.com/settings/keys. GitHub Security",
+                isPhishing: false,
+                reason: "This is a legitimate security alert from GitHub.",
+                redFlags: [
+                    "Official GitHub domain",
+                    "Specific technical details (SSH fingerprint)",
+                    "Provides clear action steps",
+                    "Link goes to official GitHub settings",
+                    "Standard security notification for developers"
+                ]
+            },
+
+            // Hard Scenarios (18-25)
+            {
+                id: 18,
+                difficulty: "Hard",
+                from: "legal@yourcompany.com",
+                subject: "Confidential: Legal Document Requires Your Signature",
+                body: "Dear Employee, The legal department requires your immediate signature on an updated NDA document. Please review and sign the document using DocuSign within 24 hours: https://docusign.net/sign/nda-update-2024. This is mandatory for all employees. Legal Department",
+                isPhishing: true,
+                reason: "This is a sophisticated phishing attack impersonating internal legal.",
+                redFlags: [
+                    "DocuSign's real domain is docusign.com, not .net",
+                    "Creates urgency with 24-hour deadline",
+                    "Unusual for legal to send mass emails for signatures",
+                    "Should verify through official legal department",
+                    "Link domain doesn't match DocuSign"
+                ]
+            },
+            {
+                id: 19,
+                difficulty: "Hard",
+                from: "no-reply@accounts.google.com",
+                subject: "Critical Security Alert",
+                body: "We prevented a sign-in attempt to your Google Account username@gmail.com from an unrecognized device in Moscow, Russia on December 16, 2024 at 4:20 AM. Review this activity: https://accounts.google.com/signin/challenge/review?id=8x9k2m4p7. If this wasn't you, change your password immediately.",
+                isPhishing: false,
+                reason: "This is a legitimate security alert from Google.",
+                redFlags: [
+                    "Official Google domain (accounts.google.com)",
+                    "Specific details about sign-in attempt",
+                    "Doesn't force immediate action",
+                    "Link structure matches Google's format",
+                    "Standard Google security notification"
+                ]
+            },
+            {
+                id: 20,
+                difficulty: "Hard",
+                from: "payroll@yourcompany.com",
+                subject: "Action Required: Update Direct Deposit Information",
+                body: "Dear Employee, We are upgrading our payroll system. Please update your direct deposit information by logging into the new portal: https://payroll-update.yourcompany-hr.com. Failure to update by Friday will result in delayed payment. HR Payroll Team",
+                isPhishing: true,
+                reason: "This is a sophisticated payroll redirect scam.",
+                redFlags: [
+                    "Domain has extra subdomain (yourcompany-hr.com)",
+                    "Requests sensitive banking information",
+                    "Creates urgency with payment delay threat",
+                    "Legitimate payroll updates go through official HR portal",
+                    "Should verify with HR department directly"
+                ]
+            },
+            {
+                id: 21,
+                difficulty: "Hard",
+                from: "security@microsoft.com",
+                subject: "Microsoft 365 Admin: User account will be suspended",
+                body: "Administrator, User account john.doe@yourcompany.com has exceeded login attempts and will be suspended in 2 hours. To prevent suspension, verify the account: https://admin.microsoft.com/verify-user?id=john.doe. Microsoft 365 Security Center",
+                isPhishing: false,
+                reason: "This is a legitimate admin alert from Microsoft 365.",
+                redFlags: [
+                    "Official Microsoft domain",
+                    "Specific user account mentioned",
+                    "Link goes to legitimate Microsoft admin portal",
+                    "Standard admin notification format",
+                    "Expected alert for administrators"
+                ]
+            },
+            {
+                id: 22,
+                difficulty: "Hard",
+                from: "support@slack.com",
+                subject: "Your Slack workspace billing failed",
+                body: "Hi Workspace Admin, Your payment method for the Slack workspace 'YourCompany' failed. Update your payment information to avoid service interruption: https://slack.com/billing/update. Current plan: Business+ ($12.50/user/month). Slack Billing Team",
+                isPhishing: false,
+                reason: "This is a legitimate billing notification from Slack.",
+                redFlags: [
+                    "Official Slack domain",
+                    "Specific workspace name and pricing",
+                    "Link goes to official Slack website",
+                    "Professional formatting",
+                    "Standard billing notification"
+                ]
+            },
+            {
+                id: 23,
+                difficulty: "Hard",
+                from: "compliance@yourcompany.com",
+                subject: "Mandatory: Annual Compliance Training Deadline",
+                body: "Dear Employee, You have not completed your mandatory annual compliance training. Complete it by December 20th to avoid disciplinary action. Access training portal: https://compliance-training.yourcompany.net/login. Use your employee ID and password. Compliance Department",
+                isPhishing: true,
+                reason: "This is a credential harvesting attack disguised as compliance training.",
+                redFlags: [
+                    "Domain extension doesn't match company domain",
+                    "Requests employee credentials on external site",
+                    "Threatens disciplinary action",
+                    "Should verify through official HR/compliance channels",
+                    "Legitimate training portals are usually on company domain"
+                ]
+            },
+            {
+                id: 24,
+                difficulty: "Hard",
+                from: "notifications@zoom.us",
+                subject: "You have been invited to a Zoom meeting",
+                body: "Sarah Johnson is inviting you to a scheduled Zoom meeting. Topic: Q1 Planning Session. Time: December 18, 2024 10:00 AM EST. Join Zoom Meeting: https://zoom.us/j/1234567890?pwd=abc123. Meeting ID: 123 456 7890. Passcode: 847263",
+                isPhishing: false,
+                reason: "This is a legitimate Zoom meeting invitation.",
+                redFlags: [
+                    "Official Zoom domain (zoom.us)",
+                    "Specific meeting details and host name",
+                    "Link structure matches Zoom format",
+                    "Includes meeting ID and passcode",
+                    "Standard Zoom invitation format"
+                ]
+            },
+            {
+                id: 25,
+                difficulty: "Hard",
+                from: "security-alert@yourcompany.com",
+                subject: "Critical: VPN Certificate Expiring - Action Required",
+                body: "Your VPN security certificate expires in 48 hours. To maintain remote access, download and install the new certificate: https://vpn-cert-renewal.yourcompany-secure.com/download-cert.exe. IT will not provide individual support for expired certificates. IT Security Team",
+                isPhishing: true,
+                reason: "This is a sophisticated attack targeting remote workers.",
+                redFlags: [
+                    "Domain has suspicious subdomain structure",
+                    "Requests downloading .exe file",
+                    "Creates urgency with expiration deadline",
+                    "Legitimate IT provides certificates through official portals",
+                    "Should verify with IT department before downloading"
+                ]
+            }
+        ];
+
+        let currentLevel = 1;
+        let score = 0;
+        let correctAnswers = 0;
+        let usedScenarios = [];
+        let currentScenario = null;
+
+        function getRandomScenario() {
+            let availableScenarios = scenarios.filter(s => !usedScenarios.includes(s.id));
+            
+            if (availableScenarios.length === 0) {
+                availableScenarios = scenarios;
+                usedScenarios = [];
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableScenarios.length);
+            const scenario = availableScenarios[randomIndex];
+            usedScenarios.push(scenario.id);
+            
+            return scenario;
+        }
+
+        function loadScenario() {
+            currentScenario = getRandomScenario();
+            
+            document.getElementById('email-from').textContent = currentScenario.from;
+            document.getElementById('email-subject').textContent = currentScenario.subject;
+            document.getElementById('email-body').textContent = currentScenario.body;
+            
+            const badge = document.getElementById('difficulty-badge');
+            badge.textContent = currentScenario.difficulty;
+            badge.className = 'difficulty-badge difficulty-' + currentScenario.difficulty.toLowerCase();
+            
+            document.getElementById('btn-safe').disabled = false;
+            document.getElementById('btn-phishing').disabled = false;
+            document.getElementById('feedback-area').innerHTML = '';
+            
+            updateProgress();
+        }
+
+        function checkAnswer(userSaysPhishing) {
+            const correct = userSaysPhishing === currentScenario.isPhishing;
+            
+            if (correct) {
+                score += 10;
+                correctAnswers++;
+            }
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            
+            document.getElementById('btn-safe').disabled = true;
+            document.getElementById('btn-phishing').disabled = true;
+            
+            showFeedback(correct);
+        }
+
+        function showFeedback(correct) {
+            const feedbackArea = document.getElementById('feedback-area');
+            const correctText = currentScenario.isPhishing ? 'PHISHING' : 'SAFE';
+            
+            let redFlagsHTML = '';
+            if (currentScenario.redFlags && currentScenario.redFlags.length > 0) {
+                redFlagsHTML = `
+                    <div class="red-flags">
+                        <h4>${currentScenario.isPhishing ? '🚩 Red Flags to Watch For:' : '✅ Safety Indicators:'}</h4>
+                        <ul>
+                            ${currentScenario.redFlags.map(flag => `<li>${flag}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            feedbackArea.innerHTML = `
+                <div class="feedback ${correct ? 'correct' : 'incorrect'}">
+                    <h3>${correct ? '✅ Correct!' : '❌ Incorrect'}</h3>
+                    <p><strong>This email was: ${correctText}</strong></p>
+                    <p>${currentScenario.reason}</p>
+                    ${redFlagsHTML}
+                    <button class="btn btn-next" onclick="nextLevel()">
+                        ${currentLevel < 10 ? 'Next Level →' : 'See Results'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function nextLevel() {
+            if (currentLevel < 10) {
+                currentLevel++;
+                document.getElementById('level').textContent = currentLevel;
+                loadScenario();
+            } else {
+                showGameComplete();
+            }
+        }
+
+        function showGameComplete() {
+            const percentage = (correctAnswers / 10) * 100;
+            let performance = '';
+            
+            if (percentage >= 90) {
+                performance = '🏆 Excellent! You\'re a phishing detection expert!';
+            } else if (percentage >= 70) {
+                performance = '👍 Good job! You have strong security awareness.';
+            } else if (percentage >= 50) {
+                performance = '📚 Not bad, but more practice will help.';
+            } else {
+                performance = '⚠️ Keep practicing! Cybersecurity awareness is crucial.';
+            }
+            
+            document.getElementById('game-area').innerHTML = `
+                <div class="game-complete">
+                    <h2>🎯 Training Complete!</h2>
+                    <div class="final-score">${score} Points</div>
+                    <div class="performance">
+                        You correctly identified ${correctAnswers} out of 10 emails<br>
+                        ${performance}
+                    </div>
+                    <button class="btn btn-restart" onclick="restartGame()">
+                        🔄 Play Again
+                    </button>
+                </div>
+            `;
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            score = 0;
+            correctAnswers = 0;
+            usedScenarios = [];
+            
+            document.getElementById('level').textContent = currentLevel;
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            
+            document.getElementById('game-area').innerHTML = `
+                <div class="email-container">
+                    <div class="email-header">
+                        <div class="email-field">
+                            <strong>From:</strong> <span id="email-from"></span>
+                        </div>
+                        <div class="email-field">
+                            <strong>Subject:</strong> <span id="email-subject"></span>
+                        </div>
+                        <div class="email-field">
+                            <strong>Difficulty:</strong> 
+                            <span class="difficulty-badge" id="difficulty-badge"></span>
+                        </div>
+                    </div>
+                    <div class="email-body" id="email-body"></div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-safe" id="btn-safe" onclick="checkAnswer(false)">
+                        ✅ This is SAFE
+                    </button>
+                    <button class="btn btn-phishing" id="btn-phishing" onclick="checkAnswer(true)">
+                        ⚠️ This is PHISHING
+                    </button>
+                </div>
+
+                <div id="feedback-area"></div>
+            `;
+            
+            loadScenario();
+        }
+
+        function updateProgress() {
+            const progress = (currentLevel / 10) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        // Initialize game
+        loadScenario();
+    </script>
+</body>
+</html>
